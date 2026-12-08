@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Northstar Analytics",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Connected the first customer data source; dashboard review is scheduled for Thursday.",
+      "priority": "High"
+    },
+    {
+      "name": "Customer Onboarding Refresh",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "New onboarding flow is ready for usability testing; waiting on final copy approval.",
+      "priority": "High"
+    },
+    {
+      "name": "Mobile Experience",
+      "owner": "Avery Chen",
+      "status": "Active",
+      "recentActivity": "Navigation prototype merged and shared with the design partners.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Internal Knowledge Hub",
+      "owner": "Sam Rivera",
+      "status": "Complete",
+      "recentActivity": "Launched to the whole team with migration guides and searchable documentation.",
+      "priority": "Low"
+    },
+    {
+      "name": "Billing Reliability",
+      "owner": "Taylor Brooks",
+      "status": "Active",
+      "recentActivity": "Retry handling is in review; the team is tracking latency before rollout.",
+      "priority": "High"
+    },
+    {
+      "name": "Community Insights",
+      "owner": "Riley Morgan",
+      "status": "At Risk",
+      "recentActivity": "Research interviews are complete; synthesis is underway after a one-week schedule shift.",
+      "priority": "Medium"
+    }
+  ]
+}

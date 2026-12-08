@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="Project Pulse home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M5 17h5l3-8 5 15 3-7h6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span>Project<span class="brand-light">Pulse</span></span>
+        </a>
+        <span class="topbar-note"><span class="live-dot" aria-hidden="true"></span> Team overview</span>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">MONA'S TEAM <span aria-hidden="true">/</span> PORTFOLIO</p>
+            <h1 id="page-title">Project Pulse</h1>
+            <p class="hero-description">A clear view of what's moving, who owns it, and where the team should focus next.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="orbit orbit-one"></span>
+            <span class="orbit orbit-two"></span>
+            <span class="pulse-icon">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M8 34h12l6-16 12 30 7-18 5 4h6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </div>
+        </section>
+
+        <section class="projects-section" aria-labelledby="projects-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">AT A GLANCE</p>
+              <h2 id="projects-heading">Your projects</h2>
+            </div>
+            <p class="section-caption">Latest team activity and priorities</p>
+          </div>
+          <div id="project-status" class="message" role="status" aria-live="polite">Loading projects…</div>
+          <div class="dashboard" id="dashboard" aria-busy="true"></div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span class="footer-mark" aria-hidden="true">P</span>
+        <span>Project Pulse <span class="footer-separator">·</span> Built for better team visibility</span>
+      </footer>
+    </div>
+
+    <script>
+      const dashboard = document.querySelector("#dashboard");
+      const statusMessage = document.querySelector("#project-status");
+      const dataUrl = new URL("project-data.json", window.location.href);
+
+      function showMessage(message, kind = "") {
+        statusMessage.textContent = message;
+        statusMessage.className = `message${kind ? ` message-${kind}` : ""}`;
+      }
+
+      function createField(label, value, className) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `card-field ${className}`;
+        const term = document.createElement("span");
+        term.className = "field-label";
+        term.textContent = label;
+        const detail = document.createElement("span");
+        detail.className = "field-value";
+        detail.textContent = value;
+        wrapper.append(term, detail);
+        return wrapper;
+      }
+
+      function createCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = document.createElement("div");
+        heading.className = "card-heading";
+        const name = document.createElement("h3");
+        name.textContent = project.name || "Untitled project";
+        const owner = document.createElement("p");
+        owner.className = "owner";
+        const ownerIcon = document.createElement("span");
+        ownerIcon.className = "owner-icon";
+        ownerIcon.setAttribute("aria-hidden", "true");
+        const ownerLabel = document.createElement("span");
+        ownerLabel.textContent = project.owner || "Unknown";
+        owner.append(ownerIcon, ownerLabel);
+        heading.append(name, owner);
+
+        const badges = document.createElement("div");
+        badges.className = "badge-row";
+        const status = document.createElement("span");
+        status.className = `badge status-badge ${badgeClass(project.status)}`;
+        status.textContent = project.status || "Unknown";
+        const priority = document.createElement("span");
+        priority.className = `badge priority-badge ${badgeClass(project.priority)}`;
+        priority.textContent = `${project.priority || "Unknown"} priority`;
+        badges.append(status, priority);
+
+        const activity = createField("RECENT ACTIVITY", project.recentActivity || "Not provided", "activity-field");
+        card.append(heading, badges, activity);
+        return card;
+      }
+
+      function badgeClass(value) {
+        return String(value || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch(dataUrl);
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          dashboard.replaceChildren();
+          if (data.projects.length === 0) {
+            showMessage("No projects yet. Add projects to project-data.json to get started.", "empty");
+            return;
+          }
+
+          data.projects.forEach((project) => dashboard.append(createCard(project)));
+          showMessage(`${data.projects.length} ${data.projects.length === 1 ? "project" : "projects"} in view`, "loaded");
+        } catch (error) {
+          dashboard.replaceChildren();
+          showMessage(`Couldn't load project data. ${error.message}`, "error");
+        } finally {
+          dashboard.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
